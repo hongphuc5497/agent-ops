@@ -2,7 +2,8 @@
 // No-fcntl platforms (Windows): state mutations must be REFUSED with a
 // structured error naming the override, not silently run unlocked. Read-only
 // commands keep working. Both CI OSes have fcntl, so the missing module is
-// simulated with a PYTHONPATH shim whose import raises ImportError — there is
+// simulated with a PYTHONPATH sitecustomize shim that blocks the import (a fcntl.py
+// shim is ignored where fcntl is compiled into the interpreter, e.g. Debian) — there is
 // no Windows CI; this shim is the only automated coverage for that platform.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -15,8 +16,8 @@ const tool = path.join(root, 'scripts', 'agent-ops-tool.py');
 
 const shimDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ao-shim-'));
 fs.writeFileSync(
-  path.join(shimDir, 'fcntl.py'),
-  'raise ImportError("simulated non-POSIX platform")\n',
+  path.join(shimDir, 'sitecustomize.py'),
+  'import sys\nsys.modules["fcntl"] = None\n',
 );
 
 function makeRepo() {
