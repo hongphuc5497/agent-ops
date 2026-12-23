@@ -16,10 +16,23 @@ jobs:
       - name: Verify agent ops control plane
         run: ./scripts/agent-ops-check.sh
 
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run test suite
+        run: npm test
+
   notify-failure:
     name: Notify failure
-    needs: [check]
-    if: ${{ always() && needs.check.result == 'failure' }}
+    needs: [check, test]
+    if: ${{ always() && (needs.check.result == 'failure' || needs.test.result == 'failure') }}
     uses: ./.github/workflows/notify-failure.yml
     with:
       status: failure

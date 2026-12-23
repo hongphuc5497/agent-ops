@@ -30,10 +30,10 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
-      # Trusted Publishing requires npm CLI 11.5.1+. Node 20 ships with npm
+      # Trusted Publishing requires npm CLI 11.5.1+. Older Node ships with npm
       # 10.x, so bump the CLI before publishing. The bump is local to this
       # runner and does not affect anything else.
       - name: Upgrade npm for Trusted Publishing support
@@ -42,7 +42,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Resolve version from tag
         id: version
